@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+sqlalchemy
+pyjwt
+numpy
+pandas
+scikit-learn
+lightgbm
+shap
+httpx

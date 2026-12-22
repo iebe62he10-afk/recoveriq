@@ -1,0 +1,85 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RecoverIQ</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
+<style>
+body{font-family:system-ui;margin:0;background:#f3f5fa;color:#1b2440}header{background:#1e2f6b;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center}
+.w{max-width:1100px;margin:auto;padding:12px}.card{background:#fff;border-radius:10px;padding:12px;margin:8px 0;box-shadow:0 1px 3px #0002}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.k b{font-size:20px;display:block}
+button{background:#1e2f6b;color:#fff;border:0;border-radius:6px;padding:8px 12px;margin:2px;cursor:pointer}button.g{background:#2e8b57}button.r{background:#c0392b}
+input,select,textarea{padding:7px;margin:2px;border:1px solid #bbb;border-radius:6px;width:calc(100% - 18px)}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px;border-bottom:1px solid #eee;text-align:left}
+.t{padding:2px 8px;border-radius:10px;color:#fff;font-size:12px}.Low{background:#2e8b57}.Medium{background:#e0a800}.High{background:#e67e22}.Critical{background:#c0392b}
+.tabs button{background:#dde3f5;color:#1e2f6b}.tabs button.on{background:#1e2f6b;color:#fff}
+</style></head><body><div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useCallback}=React;
+let TOKEN=localStorage.getItem("tk")||"";
+const api=async(p,o={})=>{const r=await fetch("/api"+p,{...o,headers:{"Content-Type":"application/json",Authorization:"Bearer "+TOKEN},body:o.body?JSON.stringify(o.body):undefined});
+ if(!r.ok)throw new Error((await r.json()).detail||r.status);return r.json()};
+const inr=n=>"₹"+Math.round(n).toLocaleString("en-IN");
+const Tag=({b})=><span className={"t "+b}>{b}</span>;
+// ---- offline queue (localStorage stands in for on-device SQLite) ----
+const Q={get:()=>JSON.parse(localStorage.getItem("q")||"[]"),set:v=>localStorage.setItem("q",JSON.stringify(v))};
+async function flush(){const q=Q.get();if(!q.length||!navigator.onLine)return 0;
+ try{await api("/sync",{method:"POST",body:q});Q.set([]);return q.length}catch(e){return 0}}
+async function send(a){a.client_id=crypto.randomUUID();
+ try{if(!navigator.onLine)throw 0;return (await api("/activity",{method:"POST",body:a})).result}catch(e){Q.set([...Q.get(),a]);return "saved offline - will sync"}}
+const gps=()=>new Promise(r=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>r([p.coords.latitude,p.coords.longitude]),()=>r([19.0176,72.8181])):r([19.0176,72.8181]));
+
+function Login({done}){const[u,setU]=useState("agent1"),[p,setP]=useState("demo123"),[e,setE]=useState("");
+ const go=async()=>{try{const r=await api("/login",{method:"POST",body:{username:u,password:p}});TOKEN=r.token;localStorage.setItem("tk",TOKEN);done(r.user)}catch(x){setE(x.message)}};
+ return <div className="w" style={{maxWidth:380}}><div className="card"><h2>RecoverIQ</h2><i>One case. One trail. Full visibility.</i>
+ <input value={u} onChange={e=>setU(e.target.value)}/><input type="password" value={p} onChange={e=>setP(e.target.value)}/>
+ <button onClick={go}>Login</button><div style={{color:"red"}}>{e}</div>
+ <small>agent1-4 · mgr2 (L2) · mgr1 (L1) · exec — password demo123</small></div></div>}
+
+function Agent({user}){const[cs,setCs]=useState([]),[sel,setSel]=useState(null),[d,setD]=useState(null),[msg,setMsg]=useState(""),[note,setNote]=useState(""),[amt,setAmt]=useState(""),[dt,setDt]=useState(""),[lb,setLb]=useState([]),[pend,setPend]=useState(Q.get().length);
+ const load=useCallback(async()=>{if(!navigator.onLine)return;await flush();setPend(Q.get().length);setCs(await api("/cases"));setLb(await api("/leaderboard"));if(sel)setD(await api("/cases/"+sel))},[sel]);
+ useEffect(()=>{load();window.addEventListener("online",load);return()=>window.removeEventListener("online",load)},[load]);
+ const log=async(kind,outcome,extra={})=>{const[lat,lng]=kind==="visit"?await gps():[null,null];
+  setMsg(await send({case_id:sel,kind,outcome,note,lat,lng,...extra}));setNote("");setPend(Q.get().length);load()};
+ const pay=async mode=>{const r=await api(`/cases/${sel}/payment?amount=${amt}&mode=${mode}`,{method:"POST"});setMsg(r.link+" — "+r.note);load()};
+ if(sel&&d){const c=d.case;return <div className="w"><button onClick={()=>{setSel(null);setD(null)}}>← Worklist</button>
+  <div className="card"><h3>{c.borrower} · {c.account_no}</h3><Tag b={c.override_bucket||c.bucket}/> score {c.score} · {inr(c.overdue_amt)} · DPD {c.dpd}<br/>📞 {c.phone} · 📍 {c.city} {c.pin}<br/>
+  <b>Why:</b> {c.reasons}<br/><b>Action:</b> {c.next_action}</div>
+  <div className="card"><textarea placeholder="Borrower's own words (reason, circumstances) — voice: use keyboard mic" value={note} onChange={e=>setNote(e.target.value)}/>
+  <button onClick={()=>log("call","answered")}>Call answered</button><button onClick={()=>log("call","no_answer")}>No answer</button>
+  <button className="g" onClick={()=>log("visit","met_borrower")}>📍 Visit check-in (GPS)</button><button onClick={()=>log("visit","not_found")}>Not found</button>
+  <button onClick={()=>log("note","note")}>Save note</button><button className="r" onClick={()=>log("note","dispute")}>Raise dispute</button>
+  <hr/><input type="number" placeholder="Amount" value={amt} onChange={e=>setAmt(e.target.value)}/><input type="datetime-local" value={dt} onChange={e=>setDt(e.target.value)}/>
+  <button onClick={()=>log("note","ptp",{ptp_amount:+amt,ptp_date:dt})}>Record PTP</button><button className="g" onClick={()=>pay("link")}>Send payment link</button><button onClick={()=>pay("on_the_spot")}>On-spot payment</button>
+  <button onClick={()=>log("nudge","sent",{channel:"whatsapp"})}>Send nudge</button><div><b>{msg}</b></div></div>
+  <div className="card"><b>History</b>{d.activities.map(a=><div key={a.id}>{a.ts.slice(0,16)} · {a.kind} · {a.outcome} · {a.note}</div>)}
+  {d.ptps.map(p=><div key={p.id}>PTP {inr(p.amount)} by {p.due.slice(0,10)} — {p.status}</div>)}{d.payments.map(p=><div key={p.id}>Payment {p.ref} {inr(p.amount)} — {p.status} {p.receipt}</div>)}</div></div>}
+ return <div className="w"><div className="card">📶 {navigator.onLine?"Online":"Offline"} · {pend} update(s) queued <button onClick={load}>Sync</button></div>
+  {cs.map(c=><div className="card" key={c.id} onClick={async()=>{setSel(c.id);setD(await api("/cases/"+c.id))}}><Tag b={c.override_bucket||c.bucket}/> <b>{c.borrower}</b> · {inr(c.overdue_amt)} · DPD {c.dpd}<br/><small>{c.city} {c.pin} · score {c.score} · {c.status}</small></div>)}
+  <div className="card"><b>🏆 Leaderboard (actual recoveries)</b>{lb.map((r,i)=><div key={i}>{i+1}. {r.agent} — {inr(r.recovered)} · {r.visits} visits</div>)}</div></div>}
+
+function Manager({user}){const[s,setS]=useState(null),[cs,setCs]=useState([]),[a,setA]=useState([]),[lb,setLb]=useState([]),[tab,setTab]=useState("cases"),[sel,setSel]=useState(null),[m,setM]=useState("");
+ const load=async()=>{setS(await api("/dashboard"));setCs(await api("/cases"));setA(await api("/audit"));setLb(await api("/leaderboard"))};useEffect(()=>{load();const i=setInterval(load,8000);return()=>clearInterval(i)},[]);
+ const canAct=user.role.startsWith("manager");
+ const ov=async(id,b)=>{const reason=prompt("Override reason?");if(reason){await api(`/cases/${id}/override`,{method:"POST",body:{bucket:b,reason}});load()}};
+ const confirm=async id=>{const d=await api("/cases/"+id);const p=d.payments.find(x=>x.status==="Pending");if(!p)return setM("No pending payment on that case");
+  await fetch("/api/payments/webhook",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ref:p.ref,status:"captured"})});setM("Gateway confirmed "+p.ref);load()};
+ if(!s)return <div className="w">Loading…</div>;
+ return <div className="w"><div className="k">{[["Cases",s.total],["Recovered",inr(s.recovered)],["Outstanding",inr(s.outstanding)],["Collection rate",s.collection_rate+"%"],["Escalated",s.escalated],["Disputed",s.disputed],["Broken PTP",s.broken_ptp],["Rule≠ML",s.disagreements]].map(([a,b])=><div className="card" key={a}>{a}<b>{b}</b></div>)}</div>
+ <div className="card">Buckets: {Object.entries(s.buckets).map(([b,n])=><span key={b}><Tag b={b}/> {n} &nbsp;</span>)} | Ageing: {Object.entries(s.ageing).map(([k,v])=>k+": "+v).join(" · ")} | Active scorer: <b>{s.score_mode}</b></div>
+ {canAct&&<button onClick={async()=>{await api("/run-cycle",{method:"POST"});load()}}>Run cycle (flag broken PTPs + rescore)</button>}<b> {m}</b>
+ <div className="tabs">{["cases","agents","sentiment","field","audit"].map(t=><button key={t} className={tab===t?"on":""} onClick={()=>setTab(t)}>{t}</button>)}</div>
+ <div className="card" style={{overflowX:"auto"}}>
+ {tab==="cases"&&<table><thead><tr><th>Borrower</th><th>City</th><th>Overdue</th><th>Rule</th><th>ML</th><th>Bucket</th><th>Reasons (rule | ML-SHAP)</th><th>Agent</th><th>Status</th><th></th></tr></thead><tbody>
+ {cs.slice(0,40).map(c=><tr key={c.id} style={{background:c.disagree?"#fff6e0":""}}><td>{c.borrower}<br/><small>{c.account_no}</small></td><td>{c.city}</td><td>{inr(c.overdue_amt)}</td><td>{c.rule_score}</td><td>{c.ml_score}</td><td><Tag b={c.override_bucket||c.bucket}/></td><td><small>{c.reasons}<br/>{c.ml_reasons}</small></td><td>{c.agent_id||"-"}</td><td>{c.status}</td>
+ <td>{canAct&&<><select onChange={e=>e.target.value&&ov(c.id,e.target.value)}><option value="">override…</option>{["Low","Medium","High","Critical"].map(b=><option key={b}>{b}</option>)}</select><button className="g" onClick={()=>confirm(c.id)}>Simulate gateway ✓</button></>}</td></tr>)}</tbody></table>}
+ {tab==="agents"&&lb.map((r,i)=><div key={i}>{i+1}. {r.agent} — {inr(r.recovered)} · {r.assigned} cases · {r.visits} visits</div>)}
+ {tab==="sentiment"&&Object.entries(s.sentiment_city).map(([k,v])=><div key={k}>{k}: <b style={{color:v>=0?"green":"red"}}>{v>=0?"Positive":"Negative"}</b> ({v})</div>)}
+ {tab==="field"&&(s.visits.length?s.visits.map((v,i)=><div key={i}>{v.ts.slice(0,16)} · {v.agent} · case {v.case} · <a target="_blank" href={`https://maps.google.com/?q=${v.lat},${v.lng}`}>{v.lat?.toFixed(4)},{v.lng?.toFixed(4)}</a></div>):"No visits yet")}
+ {tab==="audit"&&<table><tbody>{a.map((x,i)=><tr key={i}><td>{x.ts}</td><td>{x.actor}</td><td>case {x.case}</td><td>{x.action}</td><td><small>{x.old} → {x.new}</small></td></tr>)}</tbody></table>}
+ </div></div>}
+
+function App(){const[u,setU]=useState(null);useEffect(()=>{if(TOKEN)api("/dashboard").catch(()=>0)},[]);
+ const out=()=>{localStorage.removeItem("tk");TOKEN="";setU(null)};
+ return <><header><b>RecoverIQ</b>{u&&<span>{u.name} ({u.role}) <button onClick={out}>Logout</button></span>}</header>
+ {!u?<Login done={setU}/>:u.role==="agent"?<Agent user={u}/>:<Manager user={u}/>}</>}
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script></body></html>
