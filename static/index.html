@@ -1,22 +1,91 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RecoverIQ</title>
+<title>RecoverIQ | AI-Powered Debt Collections</title>
+<meta name="description" content="RecoverIQ: one shared case file per overdue loan, with explainable risk scoring, field and digital recovery, verified payments and a full audit trail.">
+<meta name="theme-color" content="#020D09">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23020D09'/%3E%3Ctext x='16' y='23' font-size='20' font-weight='700' text-anchor='middle' fill='%234DF0A6' font-family='sans-serif'%3ER%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Sora:wght@600;700;800&display=swap">
+<style>
+
+:root{--bg:#020D09;--p:#0A1F17;--line:#1F4A38;--mint:#4DF0A6;--ink:#EAF7F0;--mut:#A9C7B8;--dk:#02140C}
+body{font-family:system-ui;margin:0;background:var(--bg);color:var(--ink)}
+header{background:var(--p);color:var(--ink);padding:10px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
+header b{color:var(--mint)}
+.w{max-width:1100px;margin:auto;padding:12px}
+.card{background:linear-gradient(160deg,#0F2E21,#05150F);border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.k b{font-size:20px;display:block;color:var(--mint)}
+button{background:var(--mint);color:var(--dk);border:0;border-radius:6px;padding:8px 12px;margin:2px;cursor:pointer;font-weight:600}
+button.g{background:#1fbe78;color:var(--dk)}button.r{background:#ff6b6b;color:#2a0505}
+input,select,textarea{padding:7px;margin:2px;border:1px solid #4F8069;border-radius:6px;width:calc(100% - 18px);background:#04140E;color:var(--ink)}
+option{background:#04140E;color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mut)}
+a{color:var(--mint)}small{color:var(--mut)}hr{border:0;border-top:1px solid var(--line)}
+.t{padding:2px 8px;border-radius:10px;color:var(--dk);font-size:12px;font-weight:600}
+.Low{background:#4DF0A6}.Medium{background:#ffd24d}.High{background:#ffa046}.Critical{background:#ff6b6b}
+.tabs button{background:var(--p);color:var(--ink);border:1px solid var(--line)}.tabs button.on{background:var(--mint);color:var(--dk);border-color:var(--mint)}
+
+html{scroll-behavior:smooth}:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.hero h1,.sec h2,.auth h2,.md h3,.step h3,.pgrid h3,.brand{font-family:Sora,system-ui,sans-serif}
+button:disabled{opacity:.6;cursor:wait}
+.skip{position:absolute;left:-999px;top:8px;background:var(--mint);color:var(--dk);padding:8px 14px;border-radius:8px;z-index:99}.skip:focus{left:8px}
+.nav{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 28px;background:rgba(2,13,9,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.brand{font:700 22px Sora,sans-serif;letter-spacing:.04em;color:var(--ink)}.brand span{color:var(--mint)}
+.nav nav{display:flex;gap:28px}.nav nav a{color:var(--ink);font-weight:600}.nav nav a:hover{color:var(--mint)}
+.who{display:flex;align-items:center;gap:12px}.role{background:rgba(77,240,166,.12);border:1px solid var(--line);color:var(--mint);padding:3px 12px;border-radius:999px;font-size:12px;font-weight:600}
+button.o,.tabs button{background:transparent;color:var(--ink);border:1px solid #4F8069;box-shadow:none}
+.lk{background:none;border:0;color:var(--mut);padding:0;min-height:0;margin:0;box-shadow:none;font-weight:400}.lk:hover{color:var(--mint);transform:none;box-shadow:none}
+.alert{margin-top:12px;padding:10px 14px;border-radius:8px;background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.5);color:#ffb3b3}
+footer{border-top:1px solid var(--line);margin-top:40px;padding:30px 28px 22px;background:rgba(2,13,9,.7)}
+.ft{max-width:1120px;margin:0 auto;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.ft p{margin:6px 0 0;color:var(--mut)}.fl{display:flex;gap:22px;align-items:center}
+.cp{max-width:1120px;margin:18px auto 0;color:#7aa393;font-size:12px}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:20px}
+.md{max-width:480px;background:var(--p);border:1px solid var(--line);border-radius:14px;padding:26px;box-shadow:0 0 60px rgba(31,190,120,.25)}.md p{color:var(--mut)}
+@media(max-width:820px){.hero{grid-template-columns:1fr;padding-top:36px}.nav{padding:12px 16px}.nav nav{gap:16px}.w{padding:14px 10px 0}.k .card b{font-size:20px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}button,.card{transition:none}}
+::-webkit-scrollbar{height:8px;width:8px}::-webkit-scrollbar-thumb{background:#1F4A38;border-radius:8px}
+/* landing / login */
+.hero{max-width:1180px;margin:0 auto;padding:64px 24px 40px;display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+.eyebrow{display:inline-block;color:var(--mint);font-weight:600;font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px}
+.hero h1{font-size:clamp(34px,5vw,60px)}.hero h1 em{font-style:normal;color:var(--mint)}
+.lead{font-size:18px;color:var(--mut);max-width:34em;margin:18px 0 22px}
+.chips{display:flex;gap:10px;flex-wrap:wrap}.chips span{border:1px solid var(--line);background:rgba(77,240,166,.07);padding:6px 14px;border-radius:999px;font-size:13px}
+.auth{padding:28px;border-radius:16px;background:linear-gradient(160deg,#0F2E21,#05150F);box-shadow:0 0 60px rgba(31,190,120,.18)}
+.auth h2{font-size:26px}.auth .sub{color:var(--mut);margin:6px 0 18px}
+.auth label{display:block;font-weight:600;margin-top:12px}
+.pw{position:relative}.pw input{padding-right:70px}.pw button{position:absolute;right:4px;top:7px;min-height:30px;background:transparent;color:var(--mint);border:0;box-shadow:none}
+.auth .go{width:100%;min-height:48px;margin:18px 0 6px;font-size:15px}
+.alert{margin-top:12px;padding:10px 14px;border-radius:8px;background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.5);color:#ffb3b3}
+.note{margin-top:10px;color:var(--mut);font-size:13px}
+.demo{margin-top:20px;padding-top:16px;border-top:1px dashed #2F5E49}.demo p{margin:0 0 8px;color:var(--mut);font-size:12px}
+.demo button{margin:3px 6px 3px 0;min-height:32px;font-size:12px}
+.sec{max-width:1120px;margin:0 auto;padding:64px 24px}.sec>h2{font-size:clamp(28px,4vw,40px);margin-bottom:24px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.step{margin:0;padding:22px}.step i{display:inline-flex;width:32px;height:32px;border-radius:50%;align-items:center;justify-content:center;background:var(--mint);color:var(--dk);font:700 14px Sora,sans-serif;font-style:normal;margin-bottom:12px}
+.step h3{font-size:19px}.step p{color:var(--mut);margin:6px 0 0}
+.promise{background:var(--p);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:32px}.pgrid h3{font-size:21px;margin-bottom:6px}.pgrid p{color:var(--mut);margin:0}
+.contact p{color:var(--mut);max-width:40em}
+
+footer{border-top:1px solid var(--line);margin-top:40px;padding:30px 28px 22px;background:rgba(2,13,9,.7)}
+.ft{max-width:1120px;margin:0 auto;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.ft p{margin:6px 0 0;color:var(--mut)}.fl{display:flex;gap:22px;align-items:center}
+.cp{max-width:1120px;margin:18px auto 0;color:#7aa393;font-size:12px}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:20px}
+.md{max-width:480px;background:var(--p);border:1px solid var(--line);border-radius:14px;padding:26px;box-shadow:0 0 60px rgba(31,190,120,.25)}.md p{color:var(--mut)}
+
+@media(max-width:820px){.hero{grid-template-columns:1fr;padding-top:36px}.nav{padding:12px 16px}.nav nav{gap:16px}.w{padding:14px 10px 0}.k .card b{font-size:20px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}button,.card{transition:none}}
+::-webkit-scrollbar{height:8px;width:8px}::-webkit-scrollbar-thumb{background:#1F4A38;border-radius:8px}
+
+</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
-<style>
-body{font-family:system-ui;margin:0;background:#f3f5fa;color:#1b2440}header{background:#1e2f6b;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center}
-.w{max-width:1100px;margin:auto;padding:12px}.card{background:#fff;border-radius:10px;padding:12px;margin:8px 0;box-shadow:0 1px 3px #0002}
-.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.k b{font-size:20px;display:block}
-button{background:#1e2f6b;color:#fff;border:0;border-radius:6px;padding:8px 12px;margin:2px;cursor:pointer}button.g{background:#2e8b57}button.r{background:#c0392b}
-input,select,textarea{padding:7px;margin:2px;border:1px solid #bbb;border-radius:6px;width:calc(100% - 18px)}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px;border-bottom:1px solid #eee;text-align:left}
-.t{padding:2px 8px;border-radius:10px;color:#fff;font-size:12px}.Low{background:#2e8b57}.Medium{background:#e0a800}.High{background:#e67e22}.Critical{background:#c0392b}
-.tabs button{background:#dde3f5;color:#1e2f6b}.tabs button.on{background:#1e2f6b;color:#fff}
-</style></head><body><div id="root"></div>
+</head><body><div id="root"></div>
 <script type="text/babel">
 const {useState,useEffect,useCallback}=React;
 let TOKEN=localStorage.getItem("tk")||"";
 const api=async(p,o={})=>{const r=await fetch("/api"+p,{...o,headers:{"Content-Type":"application/json",Authorization:"Bearer "+TOKEN},body:o.body?JSON.stringify(o.body):undefined});
- if(!r.ok)throw new Error((await r.json()).detail||r.status);return r.json()};
+ if(r.status===401&&p!=="/login"){localStorage.removeItem("tk");localStorage.removeItem("usr");location.reload();return}if(!r.ok)throw new Error((await r.json()).detail||r.status);return r.json()};
 const inr=n=>"₹"+Math.round(n).toLocaleString("en-IN");
 const Tag=({b})=><span className={"t "+b}>{b}</span>;
 // ---- offline queue (localStorage stands in for on-device SQLite) ----
@@ -26,13 +95,6 @@ async function flush(){const q=Q.get();if(!q.length||!navigator.onLine)return 0;
 async function send(a){a.client_id=crypto.randomUUID();
  try{if(!navigator.onLine)throw 0;return (await api("/activity",{method:"POST",body:a})).result}catch(e){Q.set([...Q.get(),a]);return "saved offline - will sync"}}
 const gps=()=>new Promise(r=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>r([p.coords.latitude,p.coords.longitude]),()=>r([19.0176,72.8181])):r([19.0176,72.8181]));
-
-function Login({done}){const[u,setU]=useState("agent1"),[p,setP]=useState("demo123"),[e,setE]=useState("");
- const go=async()=>{try{const r=await api("/login",{method:"POST",body:{username:u,password:p}});TOKEN=r.token;localStorage.setItem("tk",TOKEN);done(r.user)}catch(x){setE(x.message)}};
- return <div className="w" style={{maxWidth:380}}><div className="card"><h2>RecoverIQ</h2><i>One case. One trail. Full visibility.</i>
- <input value={u} onChange={e=>setU(e.target.value)}/><input type="password" value={p} onChange={e=>setP(e.target.value)}/>
- <button onClick={go}>Login</button><div style={{color:"red"}}>{e}</div>
- <small>agent1-4 · mgr2 (L2) · mgr1 (L1) · exec — password demo123</small></div></div>}
 
 function Agent({user}){const[cs,setCs]=useState([]),[sel,setSel]=useState(null),[d,setD]=useState(null),[msg,setMsg]=useState(""),[note,setNote]=useState(""),[amt,setAmt]=useState(""),[dt,setDt]=useState(""),[lb,setLb]=useState([]),[pend,setPend]=useState(Q.get().length);
  const load=useCallback(async()=>{if(!navigator.onLine)return;await flush();setPend(Q.get().length);setCs(await api("/cases"));setLb(await api("/leaderboard"));if(sel)setD(await api("/cases/"+sel))},[sel]);
@@ -69,17 +131,52 @@ function Manager({user}){const[s,setS]=useState(null),[cs,setCs]=useState([]),[a
  <div className="tabs">{["cases","agents","sentiment","field","audit"].map(t=><button key={t} className={tab===t?"on":""} onClick={()=>setTab(t)}>{t}</button>)}</div>
  <div className="card" style={{overflowX:"auto"}}>
  {tab==="cases"&&<table><thead><tr><th>Borrower</th><th>City</th><th>Overdue</th><th>Rule</th><th>ML</th><th>Bucket</th><th>Reasons (rule | ML-SHAP)</th><th>Agent</th><th>Status</th><th></th></tr></thead><tbody>
- {cs.slice(0,40).map(c=><tr key={c.id} style={{background:c.disagree?"#fff6e0":""}}><td>{c.borrower}<br/><small>{c.account_no}</small></td><td>{c.city}</td><td>{inr(c.overdue_amt)}</td><td>{c.rule_score}</td><td>{c.ml_score}</td><td><Tag b={c.override_bucket||c.bucket}/></td><td><small>{c.reasons}<br/>{c.ml_reasons}</small></td><td>{c.agent_id||"-"}</td><td>{c.status}</td>
+ {cs.slice(0,40).map(c=><tr key={c.id} className={c.disagree?"dis":""}><td>{c.borrower}<br/><small>{c.account_no}</small></td><td>{c.city}</td><td>{inr(c.overdue_amt)}</td><td>{c.rule_score}</td><td>{c.ml_score}</td><td><Tag b={c.override_bucket||c.bucket}/></td><td><small>{c.reasons}<br/>{c.ml_reasons}</small></td><td>{c.agent_id||"-"}</td><td>{c.status}</td>
  <td>{canAct&&<><select onChange={e=>e.target.value&&ov(c.id,e.target.value)}><option value="">override…</option>{["Low","Medium","High","Critical"].map(b=><option key={b}>{b}</option>)}</select><button className="g" onClick={()=>confirm(c.id)}>Simulate gateway ✓</button></>}</td></tr>)}</tbody></table>}
  {tab==="agents"&&lb.map((r,i)=><div key={i}>{i+1}. {r.agent} — {inr(r.recovered)} · {r.assigned} cases · {r.visits} visits</div>)}
- {tab==="sentiment"&&Object.entries(s.sentiment_city).map(([k,v])=><div key={k}>{k}: <b style={{color:v>=0?"green":"red"}}>{v>=0?"Positive":"Negative"}</b> ({v})</div>)}
+ {tab==="sentiment"&&Object.entries(s.sentiment_city).map(([k,v])=><div key={k}>{k}: <b style={{color:v>=0?"#4DF0A6":"#ff8585"}}>{v>=0?"Positive":"Negative"}</b> ({v})</div>)}
  {tab==="field"&&(s.visits.length?s.visits.map((v,i)=><div key={i}>{v.ts.slice(0,16)} · {v.agent} · case {v.case} · <a target="_blank" href={`https://maps.google.com/?q=${v.lat},${v.lng}`}>{v.lat?.toFixed(4)},{v.lng?.toFixed(4)}</a></div>):"No visits yet")}
  {tab==="audit"&&<table><tbody>{a.map((x,i)=><tr key={i}><td>{x.ts}</td><td>{x.actor}</td><td>case {x.case}</td><td>{x.action}</td><td><small>{x.old} → {x.new}</small></td></tr>)}</tbody></table>}
  </div></div>}
 
-function App(){const[u,setU]=useState(null);useEffect(()=>{if(TOKEN)api("/dashboard").catch(()=>0)},[]);
- const out=()=>{localStorage.removeItem("tk");TOKEN="";setU(null)};
- return <><header><b>RecoverIQ</b>{u&&<span>{u.name} ({u.role}) <button onClick={out}>Logout</button></span>}</header>
- {!u?<Login done={setU}/>:u.role==="agent"?<Agent user={u}/>:<Manager user={u}/>}</>}
+const ROLE={agent:"Field agent",manager_l1:"L1 manager",manager_l2:"L2 manager",executive:"Executive"};
+const DEMO=[["Field agent","agent1"],["L2 manager","mgr2"],["L1 manager","mgr1"],["Executive","exec"]];
+const INFO={privacy:["Privacy notice","RecoverIQ is a prototype and uses synthetic demo data only. In a live deployment, borrower phone numbers are masked for agents, every action is written to an audit log, and data is kept only as long as the lender's retention policy allows."],
+ terms:["Terms of use","This demo is provided for evaluation at Quasar 5.0. Please do not enter real borrower data. Scores and payments are simulated: no money moves and no messages are sent."],
+ support:["Support","Questions or trouble signing in? Contact your administrator, or email support@recoveriq.example (placeholder address)."]};
+const STEPS=[["Score and prioritise","Every overdue account gets a 0-100 risk score with plain-English reasons, ranked by priority."],["Route the channel","Low risk goes to digital self-cure. High risk goes to a field agent, matched by area and performance."],["Act and record","Agents log calls, visits with GPS, promises to pay and borrower notes, even when offline."],["Verify and audit","A case is paid only after the gateway confirms it. Every action stays in the audit trail."]];
+function Modal({k,close}){useEffect(()=>{const f=e=>{if(e.key==="Escape")close()};addEventListener("keydown",f);return()=>removeEventListener("keydown",f)},[]);
+ return <div className="ov" onClick={close}><div className="md" role="dialog" aria-modal="true" onClick={e=>e.stopPropagation()}><h3>{INFO[k][0]}</h3><p>{INFO[k][1]}</p><button onClick={close}>Close</button></div></div>}
+function Nav({u,out}){return <header className="nav"><a className="brand" href="#top">Recover<span>IQ</span></a>
+ {u?<div className="who"><span className="role">{ROLE[u.role]||u.role}</span><span>{u.name}</span><button className="o" onClick={out}>Logout</button></div>
+ :<nav aria-label="Main"><a href="#how">How it works</a><a href="#fair">Fair practice</a><a href="#contact">Contact</a></nav>}</header>}
+function Footer({open}){return <footer><div className="ft"><div><span className="brand">Recover<span>IQ</span></span><p>One case. One trail. Full visibility.</p></div>
+ <div className="fl"><button className="lk" onClick={()=>open("privacy")}>Privacy</button><button className="lk" onClick={()=>open("terms")}>Terms</button><button className="lk" onClick={()=>open("support")}>Support</button></div></div>
+ <div className="cp">© 2026 RecoverIQ · Team Codemaxxing · Quasar 5.0, VPPCOE&amp;VA · Prototype running on synthetic data</div></footer>}
+function Login({done}){const[u,setU]=useState(""),[p,setP]=useState(""),[show,setShow]=useState(false),[e,setE]=useState(""),[busy,setBusy]=useState(false),[fp,setFp]=useState(false);
+ const go=async ev=>{ev.preventDefault();setE("");setBusy(true);
+  try{const r=await api("/login",{method:"POST",body:{username:u.trim(),password:p}});TOKEN=r.token;localStorage.setItem("tk",TOKEN);localStorage.setItem("usr",JSON.stringify(r.user));done(r.user)}
+  catch(x){setE(x.message==="Bad credentials"?"Incorrect username or password.":"Could not sign in: "+x.message)}setBusy(false)};
+ return <div id="top"><section className="hero"><div><span className="eyebrow">AI-powered debt collections</span>
+  <h1>Recover overdue loans with <em>clarity</em></h1>
+  <p className="lead">One shared case file for every overdue loan. Explainable risk scoring, field and digital recovery, verified payments and a complete audit trail, for banks and NBFCs.</p>
+  <div className="chips"><span>One case per loan</span><span>Explainable scores</span><span>Offline field app</span><span>Audit-ready</span></div></div>
+  <div className="card auth"><h2>Sign in</h2><p className="sub">Access your recovery workspace</p>
+  <form onSubmit={go}><label htmlFor="un">Username</label><input id="un" autoComplete="username" value={u} onChange={x=>setU(x.target.value)} required/>
+  <label htmlFor="pw">Password</label><div className="pw"><input id="pw" type={show?"text":"password"} autoComplete="current-password" value={p} onChange={x=>setP(x.target.value)} required/><button type="button" onClick={()=>setShow(!show)}>{show?"Hide":"Show"}</button></div>
+  {e&&<div className="alert" role="alert">{e}</div>}
+  <button className="go" disabled={busy}>{busy?"Signing in…":"Sign in"}</button></form>
+  <button type="button" className="lk" onClick={()=>setFp(!fp)}>Forgot password?</button>
+  {fp&&<p className="note">Please contact your administrator to reset your password.</p>}
+  <div className="demo"><p>Demo accounts · password demo123</p>{DEMO.map(([l,n])=><button key={n} type="button" className="o" onClick={()=>{setU(n);setP("demo123")}}>{l}</button>)}</div></div></section>
+ <section id="how" className="sec"><h2>From overdue to settled</h2><div className="steps">{STEPS.map(([t,d],i)=><div className="card step" key={t}><i>{i+1}</i><h3>{t}</h3><p>{d}</p></div>)}</div></section>
+ <div className="promise" id="fair"><div className="sec"><h2>Fair practice, built in</h2><div className="pgrid">
+  <div><h3>No harassment</h3><p>Every contact is logged so conduct can be reviewed and proven.</p></div>
+  <div><h3>Fair hours</h3><p>No digital nudges between 9 pm and 8 am, and a cap of 3 per week.</p></div>
+  <div><h3>Privacy kept</h3><p>Phone numbers are masked for agents, and access depends on role.</p></div></div></div></div>
+ <section id="contact" className="sec contact"><h2>Need access?</h2><p>RecoverIQ accounts are issued by your administrator. For help, use Support in the footer.</p></section></div>}
+function App(){const[u,setU]=useState(()=>{try{return TOKEN?JSON.parse(localStorage.getItem("usr")):null}catch(x){return null}}),[m,setM]=useState(null);
+ const out=()=>{localStorage.removeItem("tk");localStorage.removeItem("usr");TOKEN="";setU(null)};
+ return <><a className="skip" href="#main">Skip to content</a><Nav u={u} out={out}/><main id="main">{!u?<Login done={setU}/>:u.role==="agent"?<Agent user={u}/>:<Manager user={u}/>}</main><Footer open={setM}/>{m&&<Modal k={m} close={()=>setM(null)}/>}</>}
 ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
 </script></body></html>
